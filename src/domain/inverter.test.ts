@@ -15,13 +15,32 @@ describe('computeInverter', () => {
     expect(result.surgeVA).toBeCloseTo(972.22, 2);
     expect(result.targetVA).toBeCloseTo(972.22, 2);
     expect(result.recommendedVA).toBe(1000);
+    expect(result.supportedMaxVA).toBe(20000);
     expect(result.exceedsList).toBe(false);
   });
 
-  it('flags projects beyond the standard size list', () => {
-    const result = computeInverter(30000, 35000, DEFAULT_ASSUMPTIONS);
-    expect(result.exceedsList).toBe(true);
+  it('keeps the 20 kVA rating when the target equals the list maximum', () => {
+    // 14,400 W ÷ 0.9 × 1.25 = 20,000 VA exactly.
+    const result = computeInverter(14400, 14400, DEFAULT_ASSUMPTIONS);
+    expect(result.targetVA).toBeCloseTo(20000, 6);
     expect(result.recommendedVA).toBe(20000);
+    expect(result.exceedsList).toBe(false);
+  });
+
+  it('returns no recommendation just above the list maximum', () => {
+    // 14,400.72 W ÷ 0.9 × 1.25 = 20,001 VA.
+    const result = computeInverter(14400.72, 14400, DEFAULT_ASSUMPTIONS);
+    expect(result.targetVA).toBeCloseTo(20001, 6);
+    expect(result.recommendedVA).toBeNull();
+    expect(result.exceedsList).toBe(true);
+  });
+
+  it('flags projects beyond the standard size list without capping the recommendation', () => {
+    const result = computeInverter(30000, 35000, DEFAULT_ASSUMPTIONS);
+    expect(result.targetVA).toBeCloseTo(41666.67, 2);
+    expect(result.exceedsList).toBe(true);
+    expect(result.recommendedVA).toBeNull();
+    expect(result.supportedMaxVA).toBe(20000);
   });
 });
 
@@ -32,5 +51,13 @@ describe('nextStandardInverterVA', () => {
 
   it('rounds up to the next rating', () => {
     expect(nextStandardInverterVA(1000.1)).toEqual({ va: 1500, exceedsList: false });
+  });
+
+  it('flags a target above the list maximum', () => {
+    expect(nextStandardInverterVA(20001)).toEqual({ va: 20000, exceedsList: true });
+  });
+
+  it('absorbs floating-point noise at a listed boundary', () => {
+    expect(nextStandardInverterVA(20000.0000000005)).toEqual({ va: 20000, exceedsList: false });
   });
 });

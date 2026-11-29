@@ -1,3 +1,4 @@
+import { MAX_STANDARD_INVERTER_VA } from './constants';
 import { computeBattery, type BatterySummary } from './battery';
 import { computeEfficiency, type EfficiencyBreakdown } from './efficiency';
 import { computeInverter, type InverterSummary } from './inverter';
@@ -42,7 +43,7 @@ export function computeAssessment(assessment: Assessment): AssessmentResult {
   }
   if (inverter.exceedsList) {
     warnings.push(
-      'The required inverter size exceeds the 20 kVA preliminary range. This project needs a commercial design by a qualified engineer.',
+      `The required inverter capacity is above the ${MAX_STANDARD_INVERTER_VA / 1000} kVA preliminary range. This application cannot provide a supported inverter recommendation at this capacity; the project requires a commercial design by a qualified engineer.`,
     );
   }
   if (pv.modulesRequired > 0 && pv.moduleOversizing > 0.35) {

@@ -1,4 +1,4 @@
-import { CHEMISTRY_PRESETS } from '../domain/constants';
+import { CHEMISTRY_PRESETS, INVERTER_LIMIT_HEADLINE } from '../domain/constants';
 import { formatNumber, formatPercent, formatWhole } from '../domain/format';
 import type { AssessmentResult } from '../domain/recommend';
 import type { Assumptions, SolarInput } from '../domain/types';
@@ -72,6 +72,7 @@ export function ResultsDashboard({
     result.loads.dailyKWh,
   );
   const sizingApplianceCount = result.loads.perLoad.length;
+  const recommendedVA = result.inverter.recommendedVA;
 
   return (
     <section className="card results-card" id="results">
@@ -191,10 +192,19 @@ export function ResultsDashboard({
             </span>
             <span className="eyebrow">Inverter</span>
           </div>
-          <strong className="system-value">{formatWhole(result.inverter.recommendedVA)} VA</strong>
-          <p className="system-sub">
-            {result.inverter.exceedsList ? 'at the limit of the preliminary size list' : 'next standard size above demand'}
-          </p>
+          {recommendedVA === null ? (
+            <>
+              <strong className="system-value system-value-limit">{INVERTER_LIMIT_HEADLINE}</strong>
+              <p className="system-sub">
+                No supported inverter recommendation is made at this capacity.
+              </p>
+            </>
+          ) : (
+            <>
+              <strong className="system-value">{formatWhole(recommendedVA)} VA</strong>
+              <p className="system-sub">next standard size above demand</p>
+            </>
+          )}
           <dl className="detail-list">
             <div>
               <dt>Continuous demand</dt>
@@ -218,6 +228,14 @@ export function ResultsDashboard({
               <dd>{formatPercent(assumptions.inverterMargin)}</dd>
             </div>
           </dl>
+          {recommendedVA === null && (
+            <p className="system-limit-note">
+              Required capacity is <strong>{formatWhole(result.inverter.targetVA)} VA</strong>, above
+              this tool's {formatNumber(result.inverter.supportedMaxVA / 1000, 0)} kVA preliminary range.
+              The application cannot provide a supported inverter recommendation at this capacity.
+              Engage a qualified engineer to specify the inverter through a commercial design.
+            </p>
+          )}
         </article>
       </div>
 
@@ -237,9 +255,15 @@ export function ResultsDashboard({
             Usable battery capacity provides <strong>{formatNumber(autonomyProvided, 1)} days</strong> of
             autonomy against {formatNumber(assumptions.autonomyDays, 1)} requested.
           </li>
-          <li>
-            Recommended inverter equals or exceeds the larger of continuous and surge demand.
-          </li>
+          {recommendedVA === null ? (
+            <li className="pass-list-limit">
+              Inverter sizing target is <strong>{formatWhole(result.inverter.targetVA)} VA</strong>, above
+              the {formatNumber(result.inverter.supportedMaxVA / 1000, 0)} kVA preliminary range. No
+              supported inverter recommendation is made; commercial design is required.
+            </li>
+          ) : (
+            <li>Recommended inverter equals or exceeds the larger of continuous and surge demand.</li>
+          )}
         </ul>
       </div>
 

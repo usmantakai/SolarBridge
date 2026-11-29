@@ -1,4 +1,4 @@
-import { CHEMISTRY_PRESETS } from '../domain/constants';
+import { APP_VERSION, CHEMISTRY_PRESETS, INVERTER_LIMIT_HEADLINE } from '../domain/constants';
 import { formatNumber, formatPercent, formatWhole } from '../domain/format';
 import { energyPerDayKWh } from '../domain/loads';
 import type { AssessmentResult } from '../domain/recommend';
@@ -47,7 +47,7 @@ export function ReportView({
             <BrandLogo size={40} />
             <div>
               <strong>SolarBridge Nigeria</strong>
-              <span>Preliminary solar assessment · v1.0</span>
+              <span>Preliminary solar assessment · v{APP_VERSION}</span>
             </div>
           </div>
           <div className="report-meta">
@@ -100,7 +100,7 @@ export function ReportView({
         <section className="report-section">
           <h2>2. Load schedule</h2>
           <div className="report-table-wrap">
-          <table className="report-table">
+          <table className="report-table report-table-loads">
             <thead>
               <tr>
                 <th scope="col">Appliance</th>
@@ -153,6 +153,7 @@ export function ReportView({
             </tfoot>
           </table>
           </div>
+          <p className="report-table-hint no-print">Swipe the table sideways to see every column.</p>
         </section>
 
         <section className="report-section">
@@ -341,11 +342,23 @@ export function ReportView({
               </tr>
               <tr>
                 <th scope="row">Inverter recommended</th>
-                <td className="num">{formatWhole(inverter.recommendedVA)} VA</td>
+                <td className={inverter.recommendedVA === null ? 'report-limit-value' : 'num'}>
+                  {inverter.recommendedVA === null
+                    ? INVERTER_LIMIT_HEADLINE
+                    : `${formatWhole(inverter.recommendedVA)} VA`}
+                </td>
               </tr>
             </tbody>
           </table>
           </div>
+          {inverter.recommendedVA === null && (
+            <p className="report-note">
+              Required inverter capacity is <strong>{formatWhole(inverter.targetVA)} VA</strong>, above
+              the {formatNumber(inverter.supportedMaxVA / 1000, 0)} kVA preliminary range. The application
+              cannot provide a supported inverter recommendation at this capacity. The inverter must be
+              specified through a commercial design by a qualified engineer.
+            </p>
+          )}
         </section>
 
         <section className="report-section">
@@ -490,11 +503,20 @@ export function ReportView({
               </tr>
               <tr>
                 <th scope="row">Inverter recommended</th>
-                <td>Next standard size ≥ max(margin demand, surge demand)</td>
+                <td>
+                  Next standard size ≥ max(margin demand, surge demand)
+                  {inverter.recommendedVA === null &&
+                    `; above the ${formatNumber(inverter.supportedMaxVA / 1000, 0)} kVA range`}
+                </td>
                 <td>
                   max({formatWhole(inverter.requiredContinuousVA)}, {formatWhole(inverter.surgeVA)})
+                  {inverter.recommendedVA === null && ` = ${formatWhole(inverter.targetVA)} VA`}
                 </td>
-                <td className="num">{formatWhole(inverter.recommendedVA)} VA</td>
+                <td className={inverter.recommendedVA === null ? 'report-limit-value' : 'num'}>
+                  {inverter.recommendedVA === null
+                    ? INVERTER_LIMIT_HEADLINE
+                    : `${formatWhole(inverter.recommendedVA)} VA`}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -552,7 +574,8 @@ export function ReportView({
             </li>
             <li>
               Inverter sizing uses a simplified surge model for the largest motor and a standard size list.
-              Manufacturer surge curves and parallel inverter operation are not modelled.
+              Recommendations are limited to 20 kVA; larger targets require commercial design. Manufacturer
+              surge curves and parallel inverter operation are not modelled.
             </li>
             <li>
               No cable voltage drop, protection coordination, earthing, structural mounting, metering or
@@ -577,7 +600,7 @@ export function ReportView({
         </section>
 
         <footer className="report-footer">
-          <span>SolarBridge Nigeria · Preliminary solar assessment · v1.0</span>
+          <span>SolarBridge Nigeria · Preliminary solar assessment · v{APP_VERSION}</span>
           <span>{generatedLabel}</span>
         </footer>
       </article>

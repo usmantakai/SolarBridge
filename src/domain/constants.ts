@@ -12,6 +12,13 @@ export const STANDARD_INVERTER_SIZES_VA = [
   15000, 20000,
 ] as const;
 
+/** Largest inverter size this tool will recommend; larger projects need commercial design. */
+export const MAX_STANDARD_INVERTER_VA = STANDARD_INVERTER_SIZES_VA[STANDARD_INVERTER_SIZES_VA.length - 1];
+
+export const INVERTER_LIMIT_HEADLINE = 'Above 20 kVA — Commercial Design Required';
+
+export const APP_VERSION = '1.0.1';
+
 export const DEFAULT_ASSUMPTIONS: Assumptions = {
   diversityFactor: 1,
   powerFactor: 0.9,

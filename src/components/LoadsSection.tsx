@@ -93,7 +93,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
           </thead>
           <tbody>
             {loads.length === 0 && (
-              <tr>
+              <tr className="row-empty">
                 <td colSpan={8} className="empty-row">
                   No appliances yet. Add a typical appliance or a blank row to begin.
                 </td>
@@ -104,7 +104,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
               const base = `loads.${load.id}`;
               return (
                 <tr key={load.id}>
-                  <td>
+                  <td data-label="Appliance">
                     <input
                       className="cell-input cell-name"
                       type="text"
@@ -114,7 +114,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
                       onChange={(event) => onChange(load.id, { name: event.target.value })}
                     />
                   </td>
-                  <td>
+                  <td data-label="Qty">
                     <NumericField
                       label={`${load.name || 'Appliance'} quantity`}
                       value={load.quantity}
@@ -124,7 +124,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
                       invalid={errorPaths.has(`${base}.quantity`)}
                     />
                   </td>
-                  <td>
+                  <td data-label="Rated power (W)">
                     <NumericField
                       label={`${load.name || 'Appliance'} rated power in watts`}
                       value={load.watts}
@@ -135,7 +135,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
                       invalid={errorPaths.has(`${base}.watts`)}
                     />
                   </td>
-                  <td>
+                  <td data-label="Hours/day">
                     <NumericField
                       label={`${load.name || 'Appliance'} hours per day`}
                       value={load.hoursPerDay}
@@ -146,7 +146,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
                       invalid={errorPaths.has(`${base}.hoursPerDay`)}
                     />
                   </td>
-                  <td>
+                  <td data-label="Days/week">
                     <NumericField
                       label={`${load.name || 'Appliance'} days per week`}
                       value={load.daysPerWeek}
@@ -157,7 +157,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
                       invalid={errorPaths.has(`${base}.daysPerWeek`)}
                     />
                   </td>
-                  <td>
+                  <td data-label="Surge ×">
                     <NumericField
                       label={`${load.name || 'Appliance'} surge factor`}
                       value={load.surgeFactor}
@@ -168,7 +168,7 @@ export function LoadsSection({ loads, summary, errors, onChange, onAdd, onRemove
                       invalid={errorPaths.has(`${base}.surgeFactor`)}
                     />
                   </td>
-                  <td className="cell-energy">{formatNumber(daily, 2)}</td>
+                  <td className="cell-energy" data-label="Energy (kWh/day)">{formatNumber(daily, 2)}</td>
                   <td>
                     <button
                       type="button"

@@ -37,6 +37,32 @@ describe('computeAssessment', () => {
     expect(result.warnings).toEqual([]);
   });
 
+  it('withholds an inverter recommendation above 20 kVA and warns', () => {
+    const assessment = assessmentWithPsh();
+    assessment.loads = [
+      ...assessment.loads,
+      {
+        id: 'commercial',
+        name: 'Commercial load (30 kW)',
+        quantity: 1,
+        watts: 30000,
+        hoursPerDay: 1,
+        daysPerWeek: 7,
+        surgeFactor: 1,
+      },
+    ];
+    const result = computeAssessment(assessment);
+
+    expect(result.loads.peakDemandW).toBe(30595);
+    expect(result.inverter.targetVA).toBeCloseTo(42493.06, 2);
+    expect(result.inverter.exceedsList).toBe(true);
+    expect(result.inverter.recommendedVA).toBeNull();
+    expect(result.inverter.supportedMaxVA).toBe(20000);
+    expect(
+      result.warnings.some((message) => /cannot provide a supported inverter recommendation/i.test(message)),
+    ).toBe(true);
+  });
+
   it('warns when autonomy is below one day', () => {
     const assessment = assessmentWithPsh();
     assessment.assumptions.autonomyDays = 0.5;

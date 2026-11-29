@@ -32,13 +32,14 @@ clear it.
 - Connected load, diversified peak demand and surge demand.
 - Daily energy-balance PV array sizing, module count and design-month/annual yield.
 - Battery bank sizing with usable/nominal capacity, series/parallel configuration and autonomy.
-- Inverter sizing in VA with power factor, safety margin, surge and standard-size rounding.
+- Inverter sizing in VA with power factor, safety margin, surge and standard-size rounding, with
+  recommendations limited to 20 kVA.
 - Location-based solar production only from values the user supplies.
 - Editable engineering assumptions with live efficiency feedback.
 - Validation errors that block calculation and plausibility warnings that do not.
 - Results dashboard and a printable/PDF report with method, substituted values and limitations.
 
-Out of scope for v1.0: shading and tilt/azimuth modelling, hourly simulation, cable and protection
+Out of scope for v1.0.x: shading and tilt/azimuth modelling, hourly simulation, cable and protection
 design, structural design, cost/payback analysis, grid interconnection and automatic weather lookup.
 
 ## Solar resource data policy
@@ -125,11 +126,13 @@ handled in overall system efficiency instead of being double-counted here.
 continuous_VA = P_peak ÷ power_factor
 required_VA   = continuous_VA × (1 + safety_margin)
 surge_VA      = P_surge ÷ power_factor
-recommended   = next standard size ≥ max(required_VA, surge_VA)
+recommended   = next standard size ≥ max(required_VA, surge_VA), up to 20 kVA
 ```
 
 Standard sizes (VA): 500, 800, 1000, 1500, 2000, 3000, 3500, 4000, 5000, 6000, 8000, 10000, 12000,
-15000, 20000. Targets above 20 kVA are flagged.
+15000, 20000. A target above 20 kVA receives no numeric recommendation: the app displays
+"Above 20 kVA — Commercial Design Required" and explains that the inverter must be specified through
+commercial design.
 
 ## Default assumptions
 
@@ -167,8 +170,8 @@ field.
 **Warnings do not block calculation** — for example PSH outside a typical 3–7.5 range, lead-acid DoD
 above 60%, DoD above 90%, temperature derating below 5%, system efficiency below 60%, battery voltage
 mismatch above 10%, more than four parallel strings, module oversizing above 35%, design yield below
-daily demand, annual coverage below 100%, or a recommendation above the standard size list. The
-report includes every warning that was raised.
+daily demand, annual coverage below 100%, or an inverter target above the 20 kVA range. The report
+includes every warning that was raised.
 
 ## Transparency and verification
 
@@ -215,7 +218,8 @@ src/
 3. Losses are uniform user-selected percentages; module temperature is not modelled hour by hour.
 4. Battery sizing uses energy capacity only. Discharge C-rate, temperature derating, cycle life,
    ageing and manufacturer limits are not verified.
-5. Inverter sizing uses a simplified single-motor surge model and a standard size list; manufacturer
+5. Inverter sizing uses a simplified single-motor surge model and a standard size list.
+   Recommendations are limited to 20 kVA; larger targets require commercial design. Manufacturer
    surge curves and parallel operation are not modelled.
 6. No cable voltage drop, protection coordination, earthing, structural mounting, metering or
    grid-interconnection design.
@@ -227,4 +231,5 @@ engineer or installer before purchasing equipment or carrying out installation.
 
 ## Version
 
+1.0.1 — Inverter above-20 kVA recommendation correction, November 2026.
 1.0.0 — MVP, November 2026.
